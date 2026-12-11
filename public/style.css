@@ -14,6 +14,9 @@
   --good: #0aac23;
   --warning: #fbb315;
   --critical: #dc3c3d;
+  --good-text: #0aac23;
+  --warning-text: #fbb315;
+  --critical-text: #f05a5b;
   --space: 4px;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
@@ -32,6 +35,9 @@
     --series-1: #257de0;
     --series-2: #f47230;
     --series-3: #00b894;
+    --good-text: #0a7d1c;
+    --warning-text: #9a6200;
+    --critical-text: #c42b2c;
   }
 }
 
@@ -194,6 +200,18 @@ main.loading {
   font-weight: 600;
   margin-top: var(--space);
   letter-spacing: -0.01em;
+}
+
+.tile-good .tile-value {
+  color: var(--good-text);
+}
+
+.tile-warning .tile-value {
+  color: var(--warning-text);
+}
+
+.tile-critical .tile-value {
+  color: var(--critical-text);
 }
 
 .tile-sub {

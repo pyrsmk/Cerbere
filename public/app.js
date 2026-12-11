@@ -36,13 +36,13 @@ function el(tag, className, text) {
   return node
 }
 
-const state = { tab: 'system', range: '24h', overview: null, data: null }
+const state = { tab: 'system', range: '1h', overview: null, data: null }
 const view = document.querySelector('#view')
 
 function readHash() {
   const params = new URLSearchParams(location.hash.slice(1))
   state.tab = params.get('tab') ?? 'system'
-  state.range = RANGES[params.get('range')] ? params.get('range') : '24h'
+  state.range = RANGES[params.get('range')] ? params.get('range') : '1h'
 }
 
 function writeHash() {
@@ -55,8 +55,14 @@ async function get(path) {
   return res.json()
 }
 
-function tile(label, value, sub) {
-  const node = el('div', 'tile')
+const level = (value, warning, critical) =>
+  value == null || Number.isNaN(value) ? null : value >= critical ? 'critical' : value >= warning ? 'warning' : 'good'
+
+const levelBelow = (value, warning, critical) =>
+  value == null || Number.isNaN(value) ? null : value < critical ? 'critical' : value < warning ? 'warning' : 'good'
+
+function tile(label, value, sub, kind) {
+  const node = el('div', kind && value != null ? `tile tile-${kind}` : 'tile')
   node.append(el('div', 'tile-label', label), el('div', 'tile-value', value ?? '—'))
   if (sub) node.append(el('div', 'tile-sub', sub))
   return node
@@ -122,11 +128,11 @@ function renderSystem({ now, series, services }) {
   const host = state.overview.host
   const tiles = el('div', 'tiles')
   tiles.append(
-    tile('Processeur', now?.cpu == null ? null : percent(now.cpu), `${host.cpus} cœur${host.cpus > 1 ? 's' : ''}`),
-    tile('Mémoire', now ? bytes(now.mem_used) : null, now ? `sur ${bytes(now.mem_total)}` : ''),
-    tile('Swap', now ? bytes(now.swap_used) : null, now ? `sur ${bytes(now.swap_total)}` : ''),
-    tile('Disque', now ? bytes(now.disk_used) : null, now ? `sur ${bytes(now.disk_total)}` : ''),
-    tile('Charge', now ? number(now.load) : null, 'moyenne sur 1 minute'),
+    tile('Processeur', now?.cpu == null ? null : percent(now.cpu), `${host.cpus} cœur${host.cpus > 1 ? 's' : ''}`, level(now?.cpu, 0.7, 0.9)),
+    tile('Mémoire', now ? bytes(now.mem_used) : null, now ? `sur ${bytes(now.mem_total)}` : '', now && level(now.mem_used / now.mem_total, 0.75, 0.9)),
+    tile('Swap', now ? bytes(now.swap_used) : null, now ? `sur ${bytes(now.swap_total)}` : '', now && level(now.swap_total ? now.swap_used / now.swap_total : 0, 0.25, 0.5)),
+    tile('Disque', now ? bytes(now.disk_used) : null, now ? `sur ${bytes(now.disk_total)}` : '', now && level(now.disk_used / now.disk_total, 0.75, 0.9)),
+    tile('Charge', now ? number(now.load) : null, 'moyenne sur 1 minute', now && level(now.load / host.cpus, 0.7, 1)),
     tile('En ligne depuis', duration(host.uptime), host.os ?? ''),
   )
 
@@ -149,7 +155,7 @@ function renderSystem({ now, series, services }) {
   )
 
   const cards = el('div', 'cards')
-  cards.append(units.node, cpu.node, memory.node, network.node, load.node)
+  cards.append(cpu.node, memory.node, network.node, load.node, units.node)
   view.replaceChildren(tiles, cards)
 
   lineChart(cpu.body, { times: series.t, series: [{ name: 'Processeur', values: series.cpu, color: color('series-1') }], format: percent, yMax: 1 })
@@ -224,13 +230,13 @@ function renderSite({ totals, today, active, days, pages, referrers, series }) {
   sources.body.append(ranked(referrers, 'Aucune arrivée depuis un autre site sur la période.'))
 }
 
-function renderPostgres({ now, series, databases, queries }) {
+function renderPostgres({ now, limits, series, databases, queries }) {
   const tiles = el('div', 'tiles')
   tiles.append(
-    tile('Connexions', now ? integer(now.connections) : null, now ? `${integer(now.active)} en cours d'exécution` : ''),
-    tile('Transactions', now?.tps == null ? null : `${number(now.tps)} /s`, 'dernière minute'),
-    tile('Lectures en cache', now?.hit_ratio == null ? null : percent(now.hit_ratio), 'dernière minute'),
-    tile('Taille totale', now ? bytes(now.size) : null, `${databases.length} base${databases.length > 1 ? 's' : ''}`),
+    tile('Connexions', now ? integer(now.connections) : null, now ? `${integer(now.active)} en cours d'exécution, sur ${integer(limits.connections)}` : '', now && level(now.connections / limits.connections, 0.5, 0.8)),
+    tile('Transactions', now?.tps == null ? null : `${number(now.tps)} /s`, 'dernière minute', level(now?.tps, 100, 500)),
+    tile('Lectures en cache', now?.hit_ratio == null ? null : percent(now.hit_ratio), 'dernière minute', levelBelow(now?.hit_ratio, 0.99, 0.95)),
+    tile('Taille totale', now ? bytes(now.size) : null, `${databases.length} base${databases.length > 1 ? 's' : ''}, cache de ${bytes(limits.cache)}`, now && level(now.size / limits.cache, 0.5, 1)),
   )
 
   const connections = card('Connexions', 'Ouvertes et en cours d’exécution')
@@ -273,7 +279,7 @@ function renderPostgres({ now, series, databases, queries }) {
 }
 
 function tabs() {
-  return [{ id: 'system', label: 'Système' }, ...state.overview.sites.map((host) => ({ id: host, label: host })), { id: 'postgres', label: 'Postgres' }]
+  return [{ id: 'system', label: 'Système' }, { id: 'postgres', label: 'Postgres' }, ...state.overview.sites.map((host) => ({ id: host, label: host }))]
 }
 
 function renderBar() {

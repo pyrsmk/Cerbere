@@ -5,9 +5,21 @@ Cerbère garde hadès : un tableau de bord léger qui suit la santé du serveur 
 ## Fonctionnalités
 
 - **Système** : processeur, mémoire, swap, disque, réseau, charge, et l'état des services (actif, depuis quand, mémoire, redémarrages).
-- **Un onglet par site** : visiteurs actifs sur 5 minutes pour repérer les pics d'affluence, visiteurs par jour, pages chargées, requêtes et erreurs, temps de réponse, pages les plus chargées et sites référents. Les robots sont comptés à part.
 - **Postgres** : connexions, transactions par seconde, lectures en cache, taille des bases et requêtes les plus coûteuses.
-- Périodes de 1 heure à 1 an, mise à jour chaque minute, thème clair ou sombre selon le système.
+- **Un onglet par site** : visiteurs actifs sur 5 minutes pour repérer les pics d'affluence, visiteurs par jour, pages chargées, requêtes et erreurs, temps de réponse, pages les plus chargées et sites référents. Les robots sont comptés à part.
+- Sur les onglets Système et Postgres, les indicateurs du moment passent au vert, au jaune ou au rouge selon leur seuil :
+
+  | Indicateur | Jaune dès | Rouge dès |
+  | --- | --- | --- |
+  | Processeur | 70 % | 90 % |
+  | Mémoire, disque | 75 % | 90 % |
+  | Swap | 25 % | 50 % |
+  | Charge, par cœur | 0,7 | 1 |
+  | Connexions, sur le maximum de Postgres | 50 % | 80 % |
+  | Transactions | 100 /s | 500 /s |
+  | Lectures en cache | sous 99 % | sous 95 % |
+  | Taille des bases, sur le cache de Postgres | 50 % | 100 % |
+- Périodes de 1 heure (par défaut) à 1 an, mise à jour chaque minute, thème clair ou sombre selon le système.
 
 Les visiteurs sont comptés à partir des logs de Nginx, côté serveur. Leur adresse IP n'est jamais enregistrée : elle sert seulement à calculer une empreinte anonyme, qui change chaque jour.
 

@@ -1,6 +1,6 @@
 import { config } from './config.js'
 import { query } from './db.js'
-import { databases, topQueries } from './postgres.js'
+import { databases, limits, topQueries } from './postgres.js'
 import { services } from './services.js'
 import { hostInfo } from './system.js'
 
@@ -117,6 +117,7 @@ export async function postgres(rangeName) {
   const range = rangeOf(rangeName)
   return {
     now: await latest('pg'),
+    limits: await limits(),
     series: await series('pg', range, {
       connections: 'avg(connections)',
       active: 'avg(active)',

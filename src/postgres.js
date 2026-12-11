@@ -32,6 +32,12 @@ export function databases() {
                   from pg_database where not datistemplate order by size desc`)
 }
 
+export async function limits() {
+  const [row] = await query(`select current_setting('max_connections')::int as connections,
+                                    pg_size_bytes(current_setting('effective_cache_size')) as cache`)
+  return row
+}
+
 export async function topQueries() {
   const [installed] = await query(`select 1 from pg_extension where extname = 'pg_stat_statements'`)
   if (!installed) return null
