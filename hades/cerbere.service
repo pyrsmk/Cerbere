@@ -1,0 +1,21 @@
+[Unit]
+Description=Cerbère, the Hades dashboard
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=cerbere
+Group=cerbere
+WorkingDirectory=/opt/cerbere
+EnvironmentFile=/etc/cerbere.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
