@@ -7,8 +7,10 @@ export const config = {
   services: list(process.env.SERVICES ?? 'nginx,postgresql'),
   sites: list(process.env.SITES),
   timeZone: process.env.TIME_ZONE ?? 'Europe/Paris',
-  url: process.env.PUBLIC_URL ?? 'https://cerbere.animi.st',
+  url: process.env.PUBLIC_URL,
   mail: {
+    host: process.env.SMTP_HOST ?? 'smtp.gmail.com',
+    port: Number(process.env.SMTP_PORT ?? 465),
     user: process.env.SMTP_USER,
     password: process.env.SMTP_PASSWORD,
     to: process.env.ALERT_EMAIL ?? process.env.SMTP_USER,

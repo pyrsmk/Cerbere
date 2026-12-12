@@ -1,5 +1,5 @@
 [Unit]
-Description=Cerbère, the Hades dashboard
+Description=Cerbère, a server dashboard
 After=network.target postgresql.service
 Wants=postgresql.service
 

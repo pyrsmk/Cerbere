@@ -68,6 +68,8 @@ async function serve(req, res) {
   send(res, 200, TYPES[extname(file)], await readFile(new URL(file, PUBLIC)))
 }
 
+if (!config.url) throw new Error('PUBLIC_URL is missing from the configuration')
+
 await migrate()
 listen()
 await start()

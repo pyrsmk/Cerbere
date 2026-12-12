@@ -47,9 +47,9 @@ export function converse(socket, steps) {
 }
 
 export async function mail({ subject, text }) {
-  const { user, password, to } = config.mail
+  const { host, port, user, password, to } = config.mail
   if (!user || !password) return 'disabled'
-  await converse(connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com' }), [
+  await converse(connect({ host, port, servername: host }), [
     [null, 220],
     ['EHLO cerbere', 250],
     [`AUTH PLAIN ${Buffer.from(`\0${user}\0${password}`).toString('base64')}`, 235],

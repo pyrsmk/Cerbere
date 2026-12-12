@@ -39,8 +39,8 @@ test('an unexpected reply fails the session', async () => {
 })
 
 test('a message encodes its subject and body in UTF-8', () => {
-  const text = message({ from: 'cerbere@example.com', to: 'neo@example.com', subject: 'Résolu : umatier', text: 'Retour à la normale.', date: new Date(0) })
-  assert.match(text, /^Subject: =\?UTF-8\?B\?UsOpc29sdSA6IHVtYXRpZXI=\?=$/m)
+  const text = message({ from: 'cerbere@example.com', to: 'admin@example.com', subject: 'Alert: café is down', text: 'Back to normal, café included.', date: new Date(0) })
+  assert.match(text, /^Subject: =\?UTF-8\?B\?QWxlcnQ6IGNhZsOpIGlzIGRvd24=\?=$/m)
   assert.match(text, /^Date: Thu, 01 Jan 1970 00:00:00 GMT$/m)
-  assert.equal(Buffer.from(text.split('\r\n\r\n')[1].replaceAll('\r\n', ''), 'base64').toString(), 'Retour à la normale.')
+  assert.equal(Buffer.from(text.split('\r\n\r\n')[1].replaceAll('\r\n', ''), 'base64').toString(), 'Back to normal, café included.')
 })

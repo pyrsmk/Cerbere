@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-process.env.SITES = 'umatier.animi.st'
+process.env.SITES = 'example.com'
 const { flush, record, useSalt } = await import('../src/traffic.js')
 
 const browser = 'Mozilla/5.0 (Macintosh) Safari/605.1.15'
-const hit = (entry) => record({ h: 'umatier.animi.st', s: 200, t: 0.01, b: 100, m: 'GET', u: '/', r: '', a: browser, ip: '1.1.1.1', ...entry })
+const hit = (entry) => record({ h: 'example.com', s: 200, t: 0.01, b: 100, m: 'GET', u: '/', r: '', a: browser, ip: '1.1.1.1', ...entry })
 
 test('a minute counts requests, pages, bots and visitors per site', () => {
   useSalt('salt')
@@ -17,7 +17,7 @@ test('a minute counts requests, pages, bots and visitors per site', () => {
   hit({ h: 'other.example' })
 
   const [site] = flush()
-  assert.equal(site.host, 'umatier.animi.st')
+  assert.equal(site.host, 'example.com')
   assert.equal(site.requests, 5)
   assert.equal(site.s2, 3)
   assert.equal(site.s4, 1)

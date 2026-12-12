@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { test } from 'node:test'
-import { encrypt, token } from '../src/push.js'
+process.env.PUBLIC_URL = 'https://cerbere.example.com'
+const { encrypt, token } = await import('../src/push.js')
 
 test('a payload is encrypted as in RFC 8291', () => {
   const body = encrypt(
@@ -18,6 +19,6 @@ test('a payload is encrypted as in RFC 8291', () => {
 test('the VAPID token is signed for the push service', () => {
   const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
   const [header, claims, signature] = token('https://fcm.googleapis.com', privateKey, 0).split('.')
-  assert.deepEqual(JSON.parse(Buffer.from(claims, 'base64url')), { aud: 'https://fcm.googleapis.com', exp: 43_200, sub: 'https://cerbere.animi.st' })
+  assert.deepEqual(JSON.parse(Buffer.from(claims, 'base64url')), { aud: 'https://fcm.googleapis.com', exp: 43_200, sub: 'https://cerbere.example.com' })
   assert.ok(verify('sha256', Buffer.from(`${header}.${claims}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature, 'base64url')))
 })

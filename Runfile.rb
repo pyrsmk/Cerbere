@@ -1,33 +1,41 @@
 version 3
 
-HOST = "root@hades"
 APP_DIR = "/opt/cerbere"
-SITES = %w[umatier.animi.st sdl.animi.st api.battler.animi.st]
 
-# Lance les tests.
+if File.exist?(".env")
+  File.readlines(".env", chomp: true).each do |line|
+    key, value = line.split("=", 2)
+    ENV[key] ||= value if value
+  end
+end
+
+def server
+  ENV.fetch("CERBERE_HOST") { abort "Set CERBERE_HOST to the SSH address of the server (e.g. root@my-server), in .env or in the environment." }
+end
+
+# Runs the unit tests.
 task :test do
   run "npm test"
 end
 
-# Déploie Cerbère sur hadès et redémarre le service.
+# Sends the code to the server and restarts the service.
 task :deploy do
-  run "rsync -az --delete --relative src public package.json package-lock.json #{HOST}:#{APP_DIR}/"
-  run "ssh #{HOST} 'cd #{APP_DIR} && npm ci --omit=dev --no-audit --no-fund && systemctl restart cerbere'"
+  run "rsync -az --delete --relative src public deploy package.json package-lock.json #{server}:#{APP_DIR}/"
+  run "ssh #{server} 'cd #{APP_DIR} && npm ci --omit=dev --no-audit --no-fund && systemctl restart cerbere'"
   run :status
 end
 
-# Installe la config Nginx de Cerbère sur hadès et branche les logs des sites suivis.
+# Wires the sites listed in SITES into Cerbère and serves the dashboard through Nginx.
 task :nginx do
-  run "rsync -az hades/nginx/ #{HOST}:/tmp/cerbere-nginx/"
-  run "ssh #{HOST} 'bash -s #{SITES.join(" ")}' < hades/install-nginx.sh"
+  run "ssh #{server} '#{APP_DIR}/deploy/install-nginx.sh'"
 end
 
-# Affiche l'état du service sur hadès.
+# Shows the state of the service on the server.
 task :status do
-  run "ssh #{HOST} 'systemctl status cerbere --no-pager --lines=5'"
+  run "ssh #{server} 'systemctl status cerbere --no-pager --lines=5'"
 end
 
-# Suit les logs du service sur hadès.
+# Follows the logs of the service on the server.
 task :logs do
-  run "ssh -t #{HOST} 'journalctl -u cerbere -n 100 -f'"
+  run "ssh -t #{server} 'journalctl -u cerbere -n 100 -f'"
 end

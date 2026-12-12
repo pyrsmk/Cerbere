@@ -29,11 +29,11 @@ test('an open incident resolves after its delay of good minutes', () => {
 
 test('a service fails when stopped or restarting in a loop', () => {
   const history = new Map()
-  const unit = (state, restarts) => ({ name: 'umatier', state, detail: 'running', restarts })
+  const unit = (state, restarts) => ({ name: 'app', state, detail: 'running', restarts })
   assert.equal(serviceChecks([unit('failed', 0)], history)[0].failing, true)
   assert.equal(serviceChecks([unit('active', 1)], history)[0].failing, false)
   assert.equal(serviceChecks([unit('active', 2)], history)[0].failing, false)
   const [looping] = serviceChecks([unit('active', 3)], history)
   assert.equal(looping.failing, true)
-  assert.equal(looping.title, 'umatier keeps restarting')
+  assert.equal(looping.title, 'app keeps restarting')
 })
