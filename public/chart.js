@@ -36,14 +36,14 @@ function scale(max, binary = false) {
 const DAY = 86_400_000
 
 function timeLabel(span) {
-  if (span <= 1.5 * DAY) return (t) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-  if (span <= 62 * DAY) return (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-  return (t) => new Date(t).toLocaleDateString('fr-FR', { month: 'short' })
+  if (span <= 1.5 * DAY) return (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  if (span <= 62 * DAY) return (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return (t) => new Date(t).toLocaleDateString('en-GB', { month: 'short' })
 }
 
 export function fullTime(t, span) {
   const options = span > 2 * DAY ? { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' }
-  return new Date(t).toLocaleString('fr-FR', options)
+  return new Date(t).toLocaleString('en-GB', options)
 }
 
 function legend(series) {

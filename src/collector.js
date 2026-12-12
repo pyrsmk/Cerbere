@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { watch } from './alerts.js'
 import { config } from './config.js'
 import { query } from './db.js'
 import { samplePostgres } from './postgres.js'
@@ -86,6 +87,7 @@ async function prune() {
   await query(`delete from visits where day < current_date - 2`)
   await query(`delete from salts where day < current_date - 2`)
   await query(`delete from top_hour where ts < now() - interval '90 days'`)
+  await query(`delete from incidents where resolved_at < now() - interval '1 year'`)
 }
 
 async function tick(ts) {
@@ -94,6 +96,7 @@ async function tick(ts) {
   await insert('system_minute', { ts, ...system })
   await insert('pg_minute', { ts, ...postgres })
   await recordSites(ts, sites)
+  await watch({ system, postgres })
   await rollupAll()
   if (ts.getUTCMinutes() === 0) await prune()
   await refreshSalt()

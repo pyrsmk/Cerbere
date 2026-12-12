@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,11 +17,14 @@
           <p id="host" class="muted"></p>
         </div>
       </div>
-      <p id="updated" class="muted"></p>
+      <div class="side">
+        <button id="alerts" class="action" type="button" hidden></button>
+        <p id="updated" class="muted"></p>
+      </div>
     </header>
     <nav class="bar">
       <div id="tabs" class="tabs" role="tablist"></div>
-      <div id="ranges" class="segmented" role="group" aria-label="Période"></div>
+      <div id="ranges" class="segmented" role="group" aria-label="Period"></div>
     </nav>
     <main id="view"></main>
     <script type="module" src="/app.js"></script>

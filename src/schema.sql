@@ -76,3 +76,24 @@ create table if not exists pg_minute (
 );
 
 create table if not exists pg_hour (like pg_minute including all);
+
+create table if not exists incidents (
+  id bigserial primary key,
+  key text not null,
+  title text not null,
+  detail text,
+  started_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+create unique index if not exists incidents_open on incidents (key) where resolved_at is null;
+
+create table if not exists settings (
+  key text primary key,
+  value text not null
+);
+
+create table if not exists push_subscriptions (
+  endpoint text primary key,
+  keys jsonb not null,
+  created_at timestamptz not null default now()
+);

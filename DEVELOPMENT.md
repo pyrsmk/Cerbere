@@ -29,7 +29,10 @@
    - `SITES` : hôtes suivis, séparés par des virgules ;
    - `SERVICES` : services systemd affichés ;
    - `TIME_ZONE` (`Europe/Paris`), `PORT` (3100), `SYSLOG_PORT` (5140) ;
-   - `DATABASE_URL` (facultatif) : par défaut, la base `cerbere` par le socket local.
+   - `DATABASE_URL` (facultatif) : par défaut, la base `cerbere` par le socket local ;
+   - `SMTP_USER` et `SMTP_PASSWORD` : compte Gmail qui envoie les alertes, avec un [mot de passe d'application](https://myaccount.google.com/apppasswords) ; sans eux, les alertes ne partent qu'en notification web ;
+   - `ALERT_EMAIL` (facultatif) : destinataire des alertes, par défaut `SMTP_USER` ;
+   - `PUBLIC_URL` (facultatif) : adresse de Cerbère dans les alertes, par défaut `https://cerbere.animi.st`.
 4. Service : copier `hades/cerbere.service` dans `/etc/systemd/system/`, puis `systemctl enable cerbere`.
 5. `run deploy`, puis `run nginx` : format de log, envoi des logs des sites suivis et site `cerbere.animi.st`.
 6. Après l'enregistrement DNS de `cerbere.animi.st` : `certbot --nginx -d cerbere.animi.st`, puis le mot de passe dans `/etc/nginx/cerbere.htpasswd` (`openssl passwd -apr1`).
