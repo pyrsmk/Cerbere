@@ -1,48 +1,37 @@
-# Développement
+# Development
+
+Installing Cerbère on a server is described in the [README](README.md).
 
 ## Stack
 
-- **Node 24**, sans framework : un seul processus (`src/index.js`) collecte les mesures et sert la page.
-- **Postgres** (base `cerbere` sur hadès) pour les mesures ; seule dépendance : `pg`.
-- Page en HTML, CSS et JavaScript natifs (`public/`), graphiques en SVG faits main (`public/chart.js`).
+- **Node 24**, no framework: a single process (`src/index.js`) collects the figures, watches for problems and serves the dashboard.
+- **Postgres** stores the figures; `pg` is the only dependency.
+- The dashboard is plain HTML, CSS and JavaScript (`public/`), with hand-made SVG charts (`public/chart.js`).
 
-## Fonctionnement
+## How it works
 
-- Chaque minute, le collecteur (`src/collector.js`) relève le système (`/proc`, `src/system.js`) et Postgres (`src/postgres.js`), puis consolide les mesures par heure.
-- Nginx envoie chaque requête des sites suivis en UDP local (syslog, port 5140), au format JSON `cerbere` (`hades/nginx/`). `src/traffic.js` les agrège à la minute : requêtes par famille de statut, pages chargées, robots, visiteurs (empreinte salée chaque jour), temps de réponse, pages et sites référents.
-- Rétention : mesures à la minute 8 jours, à l'heure sans limite, empreintes de visiteurs 2 jours, pages et référents 90 jours.
-- Les statistiques de requêtes viennent de l'extension `pg_stat_statements`.
+- Every minute, the collector (`src/collector.js`) samples the system (`/proc`, `src/system.js`) and Postgres (`src/postgres.js`), then rolls the figures up per hour.
+- Nginx sends every request of the followed sites over local UDP (syslog, port 5140), in the `cerbere` JSON log format (`deploy/nginx/`). `src/traffic.js` aggregates them per minute: requests per status family, page views, bots, visitors (fingerprint salted every day), response times, pages and referrers.
+- Retention: per-minute figures 8 days, per-hour figures forever, visitor fingerprints 2 days, pages and referrers 90 days, resolved incidents 1 year.
+- Query statistics come from the `pg_stat_statements` extension.
+- After each sample, `src/alerts.js` evaluates the problems to watch, opens and resolves incidents (`incidents` table) and notifies through `src/mail.js` (SMTP) and `src/push.js` (Web Push).
 
-## Installation sur hadès
+## Working locally
 
-1. Compte système et base :
+The collector reads `/proc`, so Cerbère only runs on Linux. On another system, only the unit tests run.
 
-   ```sh
-   useradd --system --no-create-home --home-dir /opt/cerbere --shell /usr/sbin/nologin cerbere
-   sudo -u postgres createuser cerbere
-   sudo -u postgres psql -c "grant pg_monitor to cerbere"
-   sudo -u postgres createdb -O cerbere cerbere
-   ```
+## Commands
 
-2. Statistiques de requêtes : `shared_preload_libraries = 'pg_stat_statements'` dans `/etc/postgresql/18/main/conf.d/statements.conf`, redémarrer Postgres, puis `create extension pg_stat_statements` dans la base `cerbere`.
-3. Configuration dans `/etc/cerbere.env` :
-   - `SITES` : hôtes suivis, séparés par des virgules ;
-   - `SERVICES` : services systemd affichés ;
-   - `TIME_ZONE` (`Europe/Paris`), `PORT` (3100), `SYSLOG_PORT` (5140) ;
-   - `DATABASE_URL` (facultatif) : par défaut, la base `cerbere` par le socket local ;
-   - `SMTP_USER` et `SMTP_PASSWORD` : compte Gmail qui envoie les alertes, avec un [mot de passe d'application](https://myaccount.google.com/apppasswords) ; sans eux, les alertes ne partent qu'en notification web ;
-   - `ALERT_EMAIL` (facultatif) : destinataire des alertes, par défaut `SMTP_USER` ;
-   - `PUBLIC_URL` (facultatif) : adresse de Cerbère dans les alertes, par défaut `https://cerbere.animi.st`.
-4. Service : copier `hades/cerbere.service` dans `/etc/systemd/system/`, puis `systemctl enable cerbere`.
-5. `run deploy`, puis `run nginx` : format de log, envoi des logs des sites suivis et site `cerbere.animi.st`.
-6. Après l'enregistrement DNS de `cerbere.animi.st` : `certbot --nginx -d cerbere.animi.st`, puis le mot de passe dans `/etc/nginx/cerbere.htpasswd` (`openssl passwd -apr1`).
+The `deploy`, `nginx`, `status` and `logs` tasks act on a server already installed as described in the README. They need its SSH address in `CERBERE_HOST`, either in the environment or in a `.env` file at the root of the project (ignored by Git):
 
-## Commandes
+```sh
+CERBERE_HOST=root@my-server
+```
 
-| Commande | Rôle |
+| Command | Role |
 | --- | --- |
-| `run test` | tests unitaires |
-| `run deploy` | envoie le code sur hadès et redémarre le service |
-| `run nginx` | installe la config Nginx et branche les logs des sites suivis |
-| `run status` | état du service |
-| `run logs` | suit les logs du service |
+| `run test` | unit tests |
+| `run deploy` | sends the code to the server and restarts the service |
+| `run nginx` | runs `deploy/install-nginx.sh` on the server |
+| `run status` | state of the service |
+| `run logs` | follows the logs of the service |

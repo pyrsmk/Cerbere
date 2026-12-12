@@ -1,19 +1,20 @@
 # Cerbère
 
-Commandes et fonctionnement : voir [DEVELOPMENT.md](DEVELOPMENT.md).
+Commands and inner workings: see [DEVELOPMENT.md](DEVELOPMENT.md). Installation: see the [README](README.md).
 
 ## Conventions
 
-- Interface, alertes et mails en anglais (dates et nombres au format `en-GB`) ; documentation et échanges en français.
-- Pas de commentaires dans le code, pas de dépendance hors `pg`, ni côté serveur ni dans la page.
-- Les textes venus des données (chemins, référents, requêtes SQL) s'insèrent avec `textContent`, jamais `innerHTML`.
-- Graphiques : palette et règles de `public/style.css` (couleurs de séries dans l'ordre `--series-1`, `--series-2`, `--series-3`, couleurs d'état réservées aux états), un seul axe par graphique, une légende dès deux séries.
+- Everything is in English: interface, alerts, emails and documentation. Dates and numbers use the `en-GB` format.
+- Cerbère is installed by other people on their own servers: no server name, domain or path specific to one installation in the code or the documentation (use `example.com`).
+- No comments in the code, no dependency other than `pg`, neither on the server nor in the page.
+- Text coming from the data (paths, referrers, SQL queries) is inserted with `textContent`, never `innerHTML`.
+- Charts: palette and rules of `public/style.css` (series colors in the order `--series-1`, `--series-2`, `--series-3`, state colors reserved for states), a single axis per chart, a legend from two series.
 
-## Pièges
+## Pitfalls
 
-- Le collecteur lit `/proc` : il ne tourne que sous Linux. En local, seuls les tests (`run test`) tournent.
-- Un nouveau site suivi doit être ajouté à `SITES` dans `/etc/cerbere.env` et au `Runfile.rb`, puis `run nginx` pour brancher ses logs.
-- Les seuils des indicateurs vivent dans `public/levels.js`, importé à la fois par la page et par les alertes (`src/alerts.js`) : un seuil changé change les deux.
-- Les alertes comptent les minutes consécutives en mémoire : un redémarrage de Cerbère remet les compteurs à zéro, mais les incidents ouverts restent dans la table `incidents`. Les certificats sont vérifiés une fois par heure, sur `127.0.0.1:443`.
-- Mails (SMTP de Gmail, `src/mail.js`) et notifications web (chiffrement RFC 8291 et VAPID, `src/push.js`) sont écrits sans dépendance. Les clés VAPID sont générées au premier lancement, dans la table `settings` : les changer désabonne tous les navigateurs.
-- Le chemin envoyé par Nginx est `$request_uri` (avec la requête), et non `$uri`, que les `try_files` réécrivent en `/index.html` ; `src/traffic.js` retire la requête.
+- The collector reads `/proc`: it only runs on Linux. Locally, only the tests (`run test`) run.
+- `deploy/install-nginx.sh` must stay idempotent and leave existing wiring alone: it skips the log format if `log_format cerbere` already exists anywhere under `/etc/nginx`, a site whose file already includes a `cerbere.conf`, and the dashboard's site if its file exists. Installations wired by hand keep working.
+- The indicator thresholds live in `public/levels.js`, imported both by the page and by the alerts (`src/alerts.js`): changing a threshold changes both.
+- Alerts count consecutive minutes in memory: restarting Cerbère resets the counters, but open incidents stay in the `incidents` table. Certificates are checked once an hour, on `127.0.0.1:443`.
+- Emails (SMTP over implicit TLS, `src/mail.js`) and web notifications (RFC 8291 encryption and VAPID, `src/push.js`) are written without any dependency. The VAPID keys are generated at first start, in the `settings` table: changing them unsubscribes every browser.
+- The path sent by Nginx is `$request_uri` (with the query string), not `$uri`, which `try_files` rewrites to `/index.html`; `src/traffic.js` strips the query string.
