@@ -44,6 +44,16 @@ export function serviceChecks(units, history = restarts) {
   return units.map((unit) => {
     const counts = [...(history.get(unit.name) ?? []), unit.restarts ?? 0].slice(-6)
     history.set(unit.name, counts)
+    if (unit.job) {
+      return {
+        key: `service:${unit.name}`,
+        failing: unit.state === 'failed',
+        delay: 1,
+        tab: 'system',
+        title: `${unit.name} failed`,
+        detail: `Its last run ended with: ${unit.result}.`,
+      }
+    }
     const down = unit.state !== 'active'
     const looping = counts.at(-1) - counts[0] >= 3
     return {

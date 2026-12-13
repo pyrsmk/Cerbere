@@ -114,7 +114,7 @@ All commands run as root on the server.
 | --- | --- | --- |
 | `PUBLIC_URL` | required | address of the dashboard, used for its Nginx site and in the alerts |
 | `SITES` | none | hosts to follow, comma-separated, as written in their `server_name` |
-| `SERVICES` | `nginx,postgresql` | systemd services to show and watch |
+| `SERVICES` | `nginx,postgresql` | systemd services to show and watch; a oneshot service, such as one started by a timer, only alerts when its last run failed |
 | `TIME_ZONE` | `Europe/Paris` | time zone of the days in the charts |
 | `PORT` | `3100` | local port of the dashboard |
 | `SYSLOG_PORT` | `5140` | local UDP port receiving the Nginx logs |

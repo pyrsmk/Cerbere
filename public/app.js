@@ -78,10 +78,13 @@ function card(title, sub, { wide = false } = {}) {
   return { node, body }
 }
 
-function status(state_) {
-  const kind = state_ === 'active' ? 'good' : state_ === 'failed' ? 'critical' : 'warning'
+const JOB_LABELS = { inactive: 'idle', activating: 'running', failed: 'failed' }
+const SERVICE_LABELS = { active: 'active', failed: 'failed', inactive: 'stopped', activating: 'starting', deactivating: 'stopping' }
+
+function status(state_, job) {
+  const kind = state_ === 'failed' ? 'critical' : job || state_ === 'active' ? 'good' : 'warning'
   const icon = { good: '✓', warning: '!', critical: '✕' }[kind]
-  const label = { active: 'active', failed: 'failed', inactive: 'stopped', activating: 'starting', deactivating: 'stopping' }[state_] ?? state_
+  const label = (job ? JOB_LABELS : SERVICE_LABELS)[state_] ?? state_
   const node = el('span', `status status-${kind}`)
   node.append(el('span', 'status-icon', icon), document.createTextNode(label))
   return node
@@ -146,7 +149,7 @@ function renderSystem({ now, series, services }) {
     table(
       [
         { label: 'Service', value: (s) => s.name },
-        { label: 'State', value: (s) => status(s.state) },
+        { label: 'State', value: (s) => status(s.state, s.job) },
         { label: 'Since', value: (s) => (s.since && s.state === 'active' ? duration((Date.now() - Date.parse(s.since)) / 1000) : '—') },
         { label: 'Memory', num: true, value: (s) => (s.memory == null ? '—' : bytes(s.memory)) },
         { label: 'Restarts', num: true, value: (s) => (s.restarts == null ? '—' : integer(s.restarts)) },

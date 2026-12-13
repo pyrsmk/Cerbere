@@ -37,3 +37,12 @@ test('a service fails when stopped or restarting in a loop', () => {
   assert.equal(looping.failing, true)
   assert.equal(looping.title, 'app keeps restarting')
 })
+
+test('a scheduled job only fails when its last run failed', () => {
+  const job = (state, result) => ({ name: 'sync', job: true, state, result, restarts: 0 })
+  assert.equal(serviceChecks([job('inactive', 'success')])[0].failing, false)
+  assert.equal(serviceChecks([job('activating', 'success')])[0].failing, false)
+  const [failed] = serviceChecks([job('failed', 'exit-code')])
+  assert.equal(failed.failing, true)
+  assert.equal(failed.title, 'sync failed')
+})
